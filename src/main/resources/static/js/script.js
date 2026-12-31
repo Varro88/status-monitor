@@ -66,9 +66,6 @@ fetch('/monitor')
                 tr.appendChild(tdStatus);
                 tr.appendChild(tdTime);
             }
-
-
-
             tableBody.appendChild(tr);
         });
     })

@@ -42,17 +42,11 @@ public class MonitorService {
 
     private SimpleResponse processNewStatus(Status newStatus) {
         List<Status> statuses = monitorData.get().getStatuses();
+        newStatus.setTimestamp(ZonedDateTime.now().withZoneSameInstant(ZoneId.of(timezoneName)));
         String source = newStatus.getSource();
 
-        newStatus.setTimestamp(ZonedDateTime.now().withZoneSameInstant(ZoneId.of(timezoneName)));
+        statuses.removeIf(it -> it.getSource().equals(source));
         statuses.add(newStatus);
-
-        long sameStatusNum = statuses.stream().filter( it -> it.getSource().equals(source)).count();
-
-        while (sameStatusNum > STATUS_REPEATS) {
-            statuses = removeOldest(statuses, source);
-            sameStatusNum = statuses.stream().filter( it -> it.getSource().equals(source)).count();
-        }
 
         while(statuses.size() > MAX_STATUS_LENGTH) {
             statuses = removeOldest(statuses, null);
